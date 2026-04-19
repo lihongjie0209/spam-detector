@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.python-version
+
+# Model weights (large binary — train locally or download separately)
+saved_model/model.safetensors
+saved_model/*.bin
+
+# Dataset CSV files (large — download from ChiFraud project)
+# See: https://github.com/xuemingxxx/ChiFraud
+dataset/ChiFraud_train.csv
+dataset/ChiFraud_t2022.csv
+dataset/ChiFraud_t2023.csv
+
+# Misc
+*.log
+.env

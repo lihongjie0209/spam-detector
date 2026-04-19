@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>诈骗文本检测 Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e1722;
+      --bg-soft: #152235;
+      --panel: rgba(16, 24, 37, 0.82);
+      --panel-2: rgba(11, 18, 29, 0.9);
+      --ink: #e9f0ff;
+      --ink-soft: #97abc8;
+      --line: rgba(147, 175, 216, 0.24);
+      --ok: #16c784;
+      --risk: #ff6f61;
+      --accent: #44b3ff;
+      --gold: #f4c96a;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Outfit", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 9% 12%, rgba(68, 179, 255, 0.2) 0%, transparent 34%),
+        radial-gradient(circle at 88% 10%, rgba(244, 201, 106, 0.2) 0%, transparent 35%),
+        radial-gradient(circle at 82% 85%, rgba(22, 199, 132, 0.16) 0%, transparent 32%),
+        linear-gradient(140deg, #0a1019 0%, #101a2a 50%, #0e1722 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, black 38%, transparent 100%);
+    }
+
+    .wrap {
+      width: min(1020px, 100%);
+      display: grid;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+      animation: rise 0.7s ease both;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+    }
+
+    .title {
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(1.9rem, 4.2vw, 3.2rem);
+      letter-spacing: 0.8px;
+      margin: 0;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .title .h-em {
+      color: var(--gold);
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      max-width: 70ch;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .row {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr 220px;
+      align-items: start;
+    }
+
+    .field-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      letter-spacing: 0.2px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 148px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      outline: none;
+      padding: 16px;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--panel-2);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea::placeholder {
+      color: #6f86ab;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(68, 179, 255, 0.2);
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .control-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: var(--panel-2);
+      display: grid;
+      gap: 8px;
+    }
+
+    .topk-label {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .topk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #0c1625;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #061321;
+      background: linear-gradient(120deg, #7ad0ff, #f4c96a);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 12px 30px rgba(122, 208, 255, 0.28);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .result {
+      display: none;
+      gap: 14px;
+      margin-top: 18px;
+      animation: rise 0.35s ease;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+
+    .badge.safe {
+      background: var(--ok);
+    }
+
+    .badge.risk {
+      background: var(--risk);
+    }
+
+    .summary {
+      display: grid;
+      gap: 8px;
+    }
+
+    .summary .main {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .summary .meta {
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: rgba(68, 179, 255, 0.1);
+    }
+
+    .bars {
+      display: grid;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 72px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #2a3950;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3ab8ff, #19d28a);
+      transition: width 0.4s ease;
+    }
+
+    .error {
+      margin-top: 12px;
+      color: #ff9b8f;
+      font-size: 0.9rem;
+    }
+
+    details {
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+    }
+
+    summary {
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    pre {
+      margin: 10px 0 0;
+      max-height: 240px;
+      overflow: auto;
+      background: #090f18;
+      color: #d9e0ea;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      border: 1px solid #28384d;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+        display: grid;
+        align-items: end;
+      }
+
+      .control-card {
+        height: 100%;
+      }
+
+      button {
+        height: 100%;
+      }
+
+      .bar-row {
+        grid-template-columns: 96px 1fr 64px;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .title {
+        font-size: 1.75rem;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1 class="title"><span class="h-em">反诈文本雷达</span> · FastAPI 调试台</h1>
+      <p class="sub">输入一段中文消息，点击开始分析，实时查看分类结果、置信度和接口耗时。</p>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <div>
+          <div class="field-title">
+            <span>待检测文本</span>
+            <span>快捷键 Ctrl/Cmd + Enter</span>
+          </div>
+          <label style="width: 100%;">
+          <textarea id="text" placeholder="示例：您已通过我司审核，请加QQ 123456 领取贷款额度..." aria-label="待检测文本"></textarea>
+          </label>
+        </div>
+        <div class="controls">
+          <div class="control-card">
+            <div class="topk-label">候选类别数量</div>
+            <label class="topk">Top-K
+              <input id="topk" type="number" min="1" max="11" value="3" />
+            </label>
+          </div>
+          <button id="runBtn" type="button">开始分析</button>
+        </div>
+      </div>
+
+      <div id="error" class="error"></div>
+
+      <div id="result" class="result">
+        <div id="mainBadge" class="badge">等待结果</div>
+        <div class="summary">
+          <div id="mainText" class="main"></div>
+          <div class="meta">
+            <span id="apiElapsed" class="pill">API 耗时: -- ms</span>
+            <span id="clientElapsed" class="pill">端到端: -- ms</span>
+          </div>
+        </div>
+        <div id="bars" class="bars"></div>
+        <details>
+          <summary>查看原始 JSON</summary>
+          <pre id="raw"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const textEl = document.getElementById("text");
+    const topkEl = document.getElementById("topk");
+    const runBtn = document.getElementById("runBtn");
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const mainBadgeEl = document.getElementById("mainBadge");
+    const mainTextEl = document.getElementById("mainText");
+    const apiElapsedEl = document.getElementById("apiElapsed");
+    const clientElapsedEl = document.getElementById("clientElapsed");
+    const barsEl = document.getElementById("bars");
+    const rawEl = document.getElementById("raw");
+
+    function pct(n) {
+      return `${(n * 100).toFixed(2)}%`;
+    }
+
+    function render(data, clientElapsedMs) {
+      const isSafe = data.label_id === 0;
+      mainBadgeEl.className = `badge ${isSafe ? "safe" : "risk"}`;
+      mainBadgeEl.textContent = isSafe ? "正常消息" : "风险消息";
+      mainTextEl.textContent = `分类：${data.label} ｜ 置信度：${pct(data.confidence)}`;
+      apiElapsedEl.textContent = `API 耗时: ${(data.elapsed_ms ?? 0).toFixed(3)} ms`;
+      clientElapsedEl.textContent = `端到端: ${clientElapsedMs.toFixed(3)} ms`;
+
+      barsEl.innerHTML = "";
+      data.top_k.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <span>${item.label}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${item.score * 100}%"></div></div>
+          <strong>${pct(item.score)}</strong>
+        `;
+        barsEl.appendChild(row);
+      });
+
+      rawEl.textContent = JSON.stringify(data, null, 2);
+      resultEl.style.display = "grid";
+    }
+
+    async function runPredict() {
+      const text = textEl.value.trim();
+      const top_k = Number(topkEl.value || 3);
+      if (!text) {
+        errorEl.textContent = "请输入待检测文本";
+        return;
+      }
+
+      runBtn.disabled = true;
+      errorEl.textContent = "";
+
+      try {
+        const started = performance.now();
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, top_k }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `请求失败: ${res.status}`);
+        }
+
+        const data = await res.json();
+        const ended = performance.now();
+        render(data, ended - started);
+      } catch (e) {
+        errorEl.textContent = e.message || "请求失败，请检查服务是否启动";
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    runBtn.addEventListener("click", runPredict);
+    textEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        runPredict();
+      }
+    });
+  </script>
+</body>
+</html>

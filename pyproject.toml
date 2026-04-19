@@ -1,0 +1,15 @@
+[project]
+name = "spam-detector"
+version = "0.1.0"
+description = "基于 BERT 的 IM 消息诈骗检测模型"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.116.1",
+    "numpy>=2.4.4",
+    "pandas>=3.0.2",
+    "scikit-learn>=1.8.0",
+    "torch>=2.11.0",
+    "tqdm>=4.67.3",
+    "transformers>=5.5.4",
+    "uvicorn>=0.35.0",
+]
